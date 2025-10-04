@@ -1,0 +1,140 @@
+<abp-modal [busy]="service.isBusy" [(visible)]="service.isVisible" [options]="{ size: 'xl' }">
+  <ng-template #abpHeader>
+    <h3>
+      {{ (service.selected ? 'AbpUi::Edit' : '::NewFinance') | abpLocalization }}
+    </h3>
+  </ng-template>
+
+  <ng-template #abpBody>
+    <form [formGroup]="service.form" id="finance" (ngSubmit)="service.submitForm()" validateOnSubmit>
+      <ul ngbNav #nav="ngbNav" class="nav-tabs">
+        <li ngbNavItem>
+          <a ngbNavLink>
+            {{ '::Finance' | abpLocalization }}
+          </a>
+          <ng-template ngbNavContent>
+            <div class="mt-2 fade-in-top">
+              <!-- Row 1: NameE (Left) | isActive (Right) -->
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <kendo-label class="k-display-block" [for]="nameE"
+                    text="{{ '::NameE' | abpLocalization }}">*</kendo-label>
+                  <kendo-textbox #nameE id="finance-name-e" formControlName="nameE" placeholder="Enter your name"
+                    [clearButton]="true" maxlength="350" [rounded]="rounded" [fillMode]="fillMode">
+                  </kendo-textbox>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <kendo-checkbox [size]="size" [rounded]="rounded" [checkedState]="true" #isactive id="finance-is-active"
+                      formControlName="isActive" class="form-check-input"></kendo-checkbox>
+                    <kendo-label class="k-checkbox-label" [for]="isactive"
+                      text="{{ '::isActive' | abpLocalization }}"></kendo-label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <kendo-label class="k-display-block" [for]="mydate"
+                    text="{{ '::myDate' | abpLocalization }}">*</kendo-label>
+                  <kendo-datepicker #mydate id="finance-my-date" formControlName="myDate" #datepicker [size]="size"
+                    [rounded]="rounded" [fillMode]="fillMode" [value]="currentDate" format="dd-MM-yyyy"
+                    (valueChange)="onDateChange($event)">
+                  </kendo-datepicker>
+                </div>
+                <div class="col-md-6">
+                  <kendo-label class="k-display-block" [for]="mydecimal"
+                    text="{{ '::myDecimal' | abpLocalization }}">*</kendo-label>
+                  <kendo-numerictextbox [size]="size" [rounded]="rounded" [fillMode]="fillMode" [style.width.px]="200"
+                    id="finance-my-decimal" formControlName="myDecimal" [value]="value" #mydecimal>
+                  </kendo-numerictextbox>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <kendo-label class="k-display-block" [for]="mytime"
+                    text="{{ '::mytime' | abpLocalization }}">*</kendo-label>
+                  <kendo-timepicker #mytime [size]="size" [rounded]="rounded" [fillMode]="fillMode" format="HH:mm"
+                    [value]="currentDate" id="finance-mytime" formControlName="mytime">
+                  </kendo-timepicker>
+                </div>
+                <div class="col-md-6">
+                  <kendo-label class="k-display-block" [for]="departmentCombo"
+                    text="{{ '::Department' | abpLocalization }}"></kendo-label>
+                  <kendo-combobox #departmentCombo 
+                    id="finance-department-id" 
+                    formControlName="departmentId"
+                    [data]="departmentData"
+                    textField="text"
+                    valueField="id"
+                    [filterable]="true"
+                    [loading]="departmentLoading"
+                    [clearButton]="true"
+                    [size]="size"
+                    [rounded]="rounded"
+                    [fillMode]="fillMode"
+                    [allowCustom]="false"
+                    [suggest]="true"
+                    [valuePrimitive]="true"
+                    placeholder="Select department..."
+                    (filterChange)="onDepartmentFilterChange($event)"
+                    (valueChange)="onDepartmentValueChange($event)"
+                    (open)="onDepartmentOpen()"
+                    (close)="onDepartmentClose()">
+                  </kendo-combobox>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <div class="col-12">
+                  <label class="form-label" for="finance-my-file">
+                    {{ '::myFile' | abpLocalization }} *
+                  </label>
+                  @if (
+                  !service.selected?.finance.myFileId ||
+                  (service.selected?.finance.id && !service.form.value.myFileId) ||
+                  (service.selected?.finance.id &&
+                  service.form.value.myFileId !== service.selected?.finance.myFileId)
+                  ) {
+                  <input accept="*/*" type="file" class="form-control" id="finance-my-file"
+                    (change)="service.onFileChange($event, 'myFileId', 10)" />
+
+                  <input type="hidden" formControlName="myFileId" />
+                  <p class="text-muted pt-1">
+                    <i class="fa fa-info-circle"></i>
+                    Max file size: 10mb
+                  </p>
+                  } @else {
+                  <div class="mb-2">
+                    <div class="btn-group" role="group">
+                      <button type="button" class="btn btn-primary download-selected-file-btn"
+                        (click)="service.downloadFile('myFileId')">
+                        <i class="fa fa-file-alt"></i>
+                      </button>
+                      <button type="button" class="btn btn-primary btn-danger" id="remove-selected-my-file"
+                        (click)="service.removeFile('myFileId')">
+                        <i class="fa fa-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </li>
+      </ul>
+      <div [ngbNavOutlet]="nav"></div>
+    </form>
+  </ng-template>
+
+  <ng-template #abpFooter>
+    <button type="button" class="btn btn-secondary" abpClose>
+      {{ 'AbpUi::Cancel' | abpLocalization }}
+    </button>
+    <abp-button iconClass="fa fa-check" buttonType="submit" formName="finance">
+      {{ 'AbpUi::Save' | abpLocalization }}
+    </abp-button>
+  </ng-template>
+</abp-modal>

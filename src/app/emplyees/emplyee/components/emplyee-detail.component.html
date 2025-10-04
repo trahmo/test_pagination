@@ -1,0 +1,171 @@
+<abp-modal [busy]="service.isBusy" [(visible)]="service.isVisible">
+  <ng-template #abpHeader>
+    <!--<suite-custom-code-block-0>-->
+    <!--</suite-custom-code-block-0>-->
+    <h3>
+      <!--<suite-custom-code-block-1>-->
+      <!--</suite-custom-code-block-1>-->
+      {{ (service.selected ? 'AbpUi::Edit' : '::NewEmplyee') | abpLocalization }}
+      <!--<suite-custom-code-block-2>-->
+      <!--</suite-custom-code-block-2>-->
+    </h3>
+    <!--<suite-custom-code-block-3>-->
+    <!--</suite-custom-code-block-3>-->
+  </ng-template>
+
+  <ng-template #abpBody>
+    <!--<suite-custom-code-block-4>-->
+    <!--</suite-custom-code-block-4>-->
+    <form [formGroup]="service.form" id="emplyee" (ngSubmit)="service.submitForm()" validateOnSubmit>
+      <!--<suite-custom-code-block-5>-->
+      <!--</suite-custom-code-block-5>-->
+
+      <ul ngbNav #nav="ngbNav" class="nav-tabs">
+        <li ngbNavItem>
+          <a ngbNavLink>
+            {{ '::Emplyee' | abpLocalization }}
+          </a>
+          <ng-template ngbNavContent>
+            <div class="mt-2 fade-in-top">
+              <div class="mb-3">
+                <label class="form-label" for="emplyee-name-en">
+                  {{ '::NameEn' | abpLocalization }} *
+                </label>
+                <kendo-textbox id="emplyee-name-en" formControlName="nameEn" class="k-input-inner"
+                  placeholder="Enter your name" [clearButton]="true" autofocus></kendo-textbox>
+              </div>
+
+
+              <div class="mb-3">
+                <label class="form-label" for="emplyee-name-ar">
+                  {{ '::NameAr' | abpLocalization }} *
+                </label>
+                <kendo-textbox id="emplyee-name-ar" formControlName="nameAr" class="k-input-inner"
+                  placeholder="Enter your name" [clearButton]="true" autofocus></kendo-textbox>
+              </div>
+
+              <div class="form-check mb-3">
+                <input type="checkbox" id="emplyee-my-bool" formControlName="myBool" class="form-check-input" />
+
+                <label for="emplyee-my-bool" class="form-check-label">
+                  {{ '::MyBool' | abpLocalization }}
+                </label>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="emplyee-my-dare-time">
+                  {{ '::MyDareTime' | abpLocalization }} *
+                </label>
+
+                <div class="input-group" validationTarget>
+                  <input readonly id="emplyee-my-dare-time" formControlName="myDareTime" class="form-control"
+                    ngbDatepicker #myDareTimeInput #myDareTimeDatepicker="ngbDatepicker"
+                    (click)="myDareTimeDatepicker.open()" (keyup.space)="myDareTimeDatepicker.open()" />
+                  @if (myDareTimeInput.value) {
+                  <div class="input-group-append">
+                    <button class="btn btn-link px-2" type="button" [title]="'AbpUi::Clear' | abpLocalization" (click)="
+                          myDareTimeDatepicker.writeValue(null);
+                          myDareTimeDatepicker.manualDateChange(null, true)
+                        ">
+                      <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  }
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="emplyee-my-date-only">
+                  {{ '::MyDateOnly' | abpLocalization }} *
+                </label>
+                <div class="input-group" validationTarget>
+                  <kendo-datepicker id="emplyee-my-date-only" formControlName="myDateOnly" [size]="size" [rounded]="rounded" [fillMode]="fillMode"
+                    [value]="currentDate" format="dd/MM/yyyy">
+                  </kendo-datepicker>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="emplyee-my-decimal">
+                  {{ '::MyDecimal' | abpLocalization }} *
+                </label>
+
+                <input type="number" id="emplyee-my-decimal" formControlName="myDecimal" class="form-control" />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="emplyee-my-file1">
+                  {{ '::MyFile1' | abpLocalization }} *
+                </label>
+                @if (
+                !service.selected?.emplyee.myFile1Id ||
+                (service.selected?.emplyee.id && !service.form.value.myFile1Id) ||
+                (service.selected?.emplyee.id &&
+                service.form.value.myFile1Id !== service.selected?.emplyee.myFile1Id)
+                ) {
+                <input accept="*/*" type="file" class="form-control" id="emplyee-my-file1"
+                  (change)="service.onFileChange($event, 'myFile1Id', 10)" />
+
+                <input type="hidden" formControlName="myFile1Id" />
+                <p class="text-muted pt-1">
+                  <i class="fa fa-info-circle"></i>
+                  Max file size: 10mb
+                </p>
+                } @else {
+                <div class="mb-2">
+                  <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-primary download-selected-file-btn"
+                      (click)="service.downloadFile('myFile1Id')">
+                      <i class="fa fa-file-alt"></i>
+                    </button>
+                    <button type="button" class="btn btn-primary btn-danger" id="remove-selected-my-file1"
+                      (click)="service.removeFile('myFile1Id')">
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                }
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="emplyee-my-time-only">
+                  {{ '::MyTimeOnly' | abpLocalization }} *
+                </label>
+
+                <ngb-timepicker id="emplyee-my-time-only" formControlName="myTimeOnly" [spinners]="false"
+                  [meridian]="true" />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="emplyee-department-id">
+                  {{ '::Department' | abpLocalization }} *
+                </label>
+                <abp-lookup-select cid="emplyee-department-id" formControlName="departmentId"
+                  [getFn]="service.getDepartmentLookup"></abp-lookup-select>
+              </div>
+            </div>
+          </ng-template>
+        </li>
+      </ul>
+      <div [ngbNavOutlet]="nav"></div>
+
+      <!--<suite-custom-code-block-6>-->
+      <!--</suite-custom-code-block-6>-->
+    </form>
+  </ng-template>
+
+  <ng-template #abpFooter>
+    <!--<suite-custom-code-block-7>-->
+    <!--</suite-custom-code-block-7>-->
+    <button type="button" class="btn btn-secondary" abpClose>
+      {{ 'AbpUi::Cancel' | abpLocalization }}
+    </button>
+    <!--<suite-custom-code-block-8>-->
+    <!--</suite-custom-code-block-8>-->
+    <abp-button iconClass="fa fa-check" buttonType="submit" formName="emplyee">
+      {{ 'AbpUi::Save' | abpLocalization }}
+    </abp-button>
+    <!--<suite-custom-code-block-9>-->
+    <!--</suite-custom-code-block-9>-->
+  </ng-template>
+</abp-modal>

@@ -1,0 +1,393 @@
+<abp-page [title]="title | abpLocalization" [attr.dir]="isRTL() ? 'rtl' : 'ltr'">
+  <abp-page-toolbar-container class="col">
+    <div class="text-lg-end pt-2">
+      <button class="btn btn-success btn-sm mx-2" type="button" [disabled]="service.isExportToExcelBusy" (click)="exportToExcelKendo()" >
+        <i class="fa fa-file-excel-o me-1" aria-hidden="true"></i>
+        Kendo Excel Export
+      </button>
+      <button *abpPermission="'AbpRahmo.Finances.Create'" class="btn btn-primary btn-sm" type="button" (click)="create()" >
+        <i class="fa fa-plus me-1" aria-hidden="true"></i> {{ '::NewFinance' | abpLocalization }}
+      </button>
+    </div>
+  </abp-page-toolbar-container>
+
+  <abp-advanced-entity-filters localizationSourceName="" [list]="list">
+    @if (service.filters; as filters) {
+      <abp-advanced-entity-filters-form>
+        <form #filterForm (keyup.enter)="search()">
+          <div class="row">
+            <div class="col-12 col-md-6">
+              <div class="row">
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label class="form-label" for="nameEFilter">
+                      {{ '::NameE' | abpLocalization }}
+                    </label>
+                    <input
+                      id="nameEFilter"
+                      class="form-control"
+                      [(ngModel)]="filters.nameE"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label class="form-label" for="isActiveFilter">
+                      {{ '::isActive' | abpLocalization }}
+                    </label>
+
+                    <select
+                      name="isActive"
+                      id="isActiveFilter"
+                      class="form-select form-control"
+                      [(ngModel)]="filters.isActive"
+                      [ngModelOptions]="{ standalone: true }"
+                      (change)="search()"
+                    >
+                      <option [ngValue]=""></option>
+                      <option [ngValue]="true">{{ 'AbpUi::Yes' | abpLocalization }}</option>
+                      <option [ngValue]="false">{{ 'AbpUi::No' | abpLocalization }}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label class="form-label" for="minmyDate">
+                      {{ '::MinmyDate' | abpLocalization }}
+                    </label>
+
+                    <div class="input-group" validationTarget>
+                      <input
+                        id="minmyDate"
+                        class="form-control"
+                        #minmyDateInput
+                        #minmyDateDatepicker="ngbDatepicker"
+                        name="minmyDate"
+                        ngbDatepicker
+                        container="body"
+                        readonly
+                        (click)="minmyDateDatepicker.toggle()"
+                        (keyup.space)="minmyDateDatepicker.toggle()"
+                        [(ngModel)]="filters.myDateMin"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                      @if (minmyDateInput.value) {
+                        <div class="input-group-append">
+                          <button
+                            class="btn btn-link px-2"
+                            type="button"
+                            [title]="'AbpUi::Clear' | abpLocalization"
+                            (click)="
+                              minmyDateDatepicker.writeValue(null);
+                              minmyDateDatepicker.manualDateChange(null, true)
+                            "
+                          >
+                            <i class="fa fa-times" aria-hidden="true"></i>
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label class="form-label" for="maxmyDate">
+                      {{ '::MaxmyDate' | abpLocalization }}
+                    </label>
+
+                    <div class="input-group" validationTarget>
+                      <input
+                        id="maxmyDate"
+                        class="form-control"
+                        #maxmyDateInput
+                        #maxmyDateDatepicker="ngbDatepicker"
+                        name="maxmyDate"
+                        ngbDatepicker
+                        readonly
+                        (click)="maxmyDateDatepicker.toggle()"
+                        (keyup.space)="maxmyDateDatepicker.toggle()"
+                        [(ngModel)]="filters.myDateMax"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                      @if (maxmyDateInput.value) {
+                        <div class="input-group-append">
+                          <button
+                            class="btn btn-link px-2"
+                            type="button"
+                            [title]="'AbpUi::Clear' | abpLocalization"
+                            (click)="
+                              maxmyDateDatepicker.writeValue(null);
+                              maxmyDateDatepicker.manualDateChange(null, true)
+                            "
+                          >
+                            <i class="fa fa-times" aria-hidden="true"></i>
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label class="form-label" for="minmyDecimal">
+                      {{ '::MinmyDecimal' | abpLocalization }}
+                    </label>
+
+                    <input
+                      id="minmyDecimal"
+                      type="number"
+                      class="form-control"
+                      [(ngModel)]="filters.myDecimalMin"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-12 col-md-6">
+              <div class="row">
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label class="form-label" for="maxmyDecimal">
+                      {{ '::MaxmyDecimal' | abpLocalization }}
+                    </label>
+
+                    <input
+                      id="maxmyDecimal"
+                      type="number"
+                      class="form-control"
+                      [(ngModel)]="filters.myDecimalMax"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label class="form-label" for="minmytime">
+                      {{ '::Minmytime' | abpLocalization }}
+                    </label>
+
+                    <ngb-timepicker
+                      id="minmytime"
+                      name="minmytime"
+                      [(ngModel)]="filters.mytimeMin"
+                      [ngModelOptions]="{ standalone: true }"
+                      [spinners]="false"
+                      [meridian]="true"
+                    />
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label class="form-label" for="maxmytime">
+                      {{ '::Maxmytime' | abpLocalization }}
+                    </label>
+
+                    <ngb-timepicker
+                      id="maxmytime"
+                      name="maxmytime"
+                      [(ngModel)]="filters.mytimeMax"
+                      [ngModelOptions]="{ standalone: true }"
+                      [spinners]="false"
+                      [meridian]="true"
+                    >
+                    </ngb-timepicker>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label class="form-label" for="departmentIdFilter">
+                      {{ '::Department' | abpLocalization }}
+                    </label>
+                    <abp-lookup-select
+                      cid="departmentIdFilter"
+                      [getFn]="serviceDetail.getDepartmentLookup"
+                      [(ngModel)]="filters.departmentId"
+                      [ngModelOptions]="{ standalone: true }"
+                    ></abp-lookup-select>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="mb-3">
+                    <div class="row">
+                      <div class="col-6 d-grid">
+                        <button type="button" class="btn btn-outline-primary" (click)="clearFilters()">
+                          <span>{{ 'AbpUi::Clear' | abpLocalization }}</span>
+                        </button>
+                      </div>
+                      <div class="col-6 d-grid">
+                        <button type="button" class="btn btn-primary" (click)="search()">
+                          <span>{{ 'AbpUi::Refresh' | abpLocalization }}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </abp-advanced-entity-filters-form>
+    }
+  </abp-advanced-entity-filters>
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      @if (service.selectedCount() > 0) {
+        <h4 class="card-title">
+          {{ '::AllItemsAreSelected' 
+              | abpLocalization
+                : (service.allSelected() ? service.data.totalCount : service.selectedCount())
+          }}
+        </h4>
+
+        <div>
+          <button class="btn btn-outline-primary btn-sm" (click)="service.selectAll()">
+            @if (service.allSelected()) {
+              {{ '::ClearSelection' | abpLocalization }}
+            } @else {
+              {{ '::SelectAllItems' | abpLocalization: service.data.totalCount }}
+            }
+          </button>
+
+          <button
+            *abpPermission="'AbpRahmo.Finances.Delete'"
+            class="btn btn-danger btn-sm mx-1"
+            (click)="service.bulkDelete()"
+          >
+            <i class="fa fa-trash me-1" aria-hidden="true"></i>
+            {{ 'AbpUi::Delete' | abpLocalization: service.selectedCount() }}
+          </button>
+        </div>
+      }
+    </div>
+    <div class="card-body">
+      <div class="mb-2 text-muted small">
+        Items: {{ service.data.items?.length || 0 }} | Total: {{ service.data.totalCount || 0 }}
+      </div>
+
+
+
+      <!-- Kendo Grid -->
+      <kendo-grid 
+        #financeGrid
+        [data]="{ data: service.data.items, total: service.data.totalCount }"
+        [height]="400" 
+        [pageSize]="10"
+        [pageable]="true"
+        [sortable]="true"
+        [filterable]="false"
+        [resizable]="true"
+        [reorderable]="true"
+        [selectable]="{ enabled: true, mode: 'single' }"
+        [navigable]="true"
+        [sort]="sort"
+        [attr.dir]="isRTL() ? 'rtl' : 'ltr'"
+        (dblclick)="onRowDoubleClick($event)" 
+        (click)="onRowClick($event)"
+        (cellClick)="onCellClick($event)"
+        (cellDoubleClick)="onCellDoubleClick($event)"
+        (selectionChange)="onSelectionChange($event)"
+        (dataStateChange)="onDataStateChange($event)"
+        (columnResize)="onColumnResize($event)"
+        (columnReorder)="onColumnReorder($event)">
+        <kendo-grid-column field="finance.nameE" title="Name" width="150"></kendo-grid-column>
+        <kendo-grid-column field="finance.myDate" title="my Date" width="120"></kendo-grid-column>
+        <kendo-grid-column field="finance.isActive" title="Active" width="80"></kendo-grid-column>
+        <kendo-grid-column field="finance.myDecimal" title="my Decimal" width="120"></kendo-grid-column>
+        <kendo-grid-column field="finance.mytime" title="my Time" width="100"></kendo-grid-column>
+        <kendo-grid-column field="department.nameEn" title="Department" width="150"></kendo-grid-column>
+        <kendo-grid-column field="finance.myFileId" title="my File" width="100">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            @if (dataItem.finance.myFileId) {
+              <a href="#" class="text-decoration-none" (click)="downloadFile(dataItem.finance.myFileId, $event)">
+                <i class="fa fa-download me-1" aria-hidden="true"></i>
+              </a>
+            } @else {
+              <span class="text-muted">No file</span>
+            }
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="Actions" width="120">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <div class="btn-group btn-group-sm" role="group">
+              <button 
+                *abpPermission="'AbpRahmo.Finances.Edit'"
+                type="button" 
+                class="btn btn-outline-primary btn-sm" 
+                (click)="editRecordDirect(dataItem)"
+                title="Edit"
+              >
+                <i class="fa fa-edit" aria-hidden="true"></i>
+              </button>
+              <button 
+                *abpPermission="'AbpRahmo.Finances.Delete'"
+                type="button" 
+                class="btn btn-outline-danger btn-sm" 
+                (click)="deleteRecordDirect(dataItem)"
+                title="Delete"
+              >
+                <i class="fa fa-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          </ng-template>
+        </kendo-grid-column>
+      </kendo-grid>
+    </div>
+  </div>
+</abp-page>
+<!-- Finance Detail Modal -->
+<app-finance-detail-modal />
+
+<!-- Kendo Notification Container -->
+<kendo-notification-container></kendo-notification-container>
+
+<!-- Action Popup Modal -->
+@if (showActionPopup) {
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);" (click)="onBackdropClick($event)">
+    <div class="modal-dialog modal-dialog-centered" role="document" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ '::SelectAction' | abpLocalization }}</h5>
+          <button type="button" class="btn-close" (click)="closeActionPopup()" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>{{ '::WhatWouldYouLikeToDo' | abpLocalization }} <strong>{{ selectedRecord?.finance?.nameE }}</strong>?</p>
+        </div>
+        <div class="modal-footer">
+          <button 
+            *abpPermission="'AbpRahmo.Finances.Edit'"
+            type="button" 
+            class="btn btn-primary" 
+            (click)="editRecord()"
+          >
+            <i class="fa fa-edit me-1" aria-hidden="true"></i>
+            {{ 'AbpUi::Edit' | abpLocalization }}
+          </button>
+          <button 
+            *abpPermission="'AbpRahmo.Finances.Delete'"
+            type="button" 
+            class="btn btn-danger" 
+            (click)="deleteRecord()"
+          >
+            <i class="fa fa-trash me-1" aria-hidden="true"></i>
+            {{ 'AbpUi::Delete' | abpLocalization }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="closeActionPopup()">
+            {{ 'AbpUi::Cancel' | abpLocalization }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
